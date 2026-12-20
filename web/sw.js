@@ -1,4 +1,4 @@
-const CACHE = 'temo-n5300-web-v1';
+const CACHE = 'temo-n5300-web-v2';
 const ASSETS = [
   './',
   './index.html',

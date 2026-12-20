@@ -193,7 +193,7 @@ kurdistan tv=كوردستان; al yemen=اليمن; yemen shabab=يمن شباب
 belqees=بلقيس; al mahriah=المهرية; al masirah=المسيرة; saba tv=سبأ; al eman=الايمان
 jordan tv=الاردن; al mamlaka tv=المملكة; roya tv=رؤيا; amman tv=عمان; palestine tv=فلسطين
 palestine today=فلسطين اليوم; maaan=معا; al quds=القدس; al quds today=القدس اليوم
-al oula palestine=الاولى الفلسطينية; musawa=مساواة
+al oula palestine=الاولى الفلسطينية; musawa=مساواة; drama dz=دراما Dz
 """
 
     private const val RAW_WORDS = """
@@ -338,6 +338,39 @@ alhadath=الحدث; aljazeera=الجزيرة; alarabiya=العربية; almasri
 alsumaria=السومرية; aliraqia=العراقية; albaghdadia=البغدادية; alrasheed=الرشيد; alforat=الفرات
 alanbar=الانبار; alrafiden=الرافدين; alrayyan=الريان; alrai=الراي; almayadeen=الميادين
 alekhbariya=الاخبارية; alikhbariya=الاخبارية; alaraby=العربي; alhurra=الحرة; alkawthar=الكوثر
+elwatania=الوطنية الجزائرية; elhayat=الحياة; el3rosa=العروسة; sukariya=السكريا; majestic=ماجيستك; alatawla=العتاولة
+arabiya=العربية; khoulasa=الخلاصة; alatwla=العتاولة; alhwanem=الهوانم; bel=بيل; wal=وال
+from=فروم; alsay3da=الصعايدة; saher=ساهر; allayaly=الليالي; almustakilla=المستقلة; hod=هود
+almawqef=الموقف; eutelsat=يوتلسات; maspiro=ماسبيرو; ardhia=أرضية; albernameg=البرنامج; althaqafy=الثقافي
+albernmeg=البرنامج; alouroby=الأوروبي; elriada=الرياضة; kareem=كريم; sonnah=السنة; kawthar=الكوثر
+alnabowe=النبوي; kingdom=المملكة; ali=علي; pal=فلسطين; hadramaut=حضرموت; elkholasa=الخلاصة
+elfadjer=الفجر; elkhoulasa=الخلاصة; aliraqi=العراقي; layali=ليالي; lhayah=الحياه; laan=الآن
+mubashar=مباشر; al24=الجزائر 24; abtal=أبطال; alealam=العالم; ghadeer=الغدير; algerian=الجزائرية
+4kids=أربعة كيدز; zaytoona=الزيتونة; wanasat=وناسة; aljanah=الجنة; kartoon=كرتون; yaman=اليمن
+cookies=كوكيز; india=الهند; nawader=نوادر; egyptian=المصرية; zera3eya=الزراعية; alkanal=القنال
+mahrousa=المحروسة; inter=إنتر; saeedah=السعيدة; lhayat=الحياة; speda=سبيدة; payam=بيام
+bangawaz=بانجواز; mta3=إم تي إيه 3; mti=إم تي آي; joumhouriya=الجمهورية; wousta=الوسطى; dhaid=الذيد
+syriac=السريانية; wanas=وناس; hedaya=الهداية; etlbw=إي تي إل بي دبليو; ons=أُنس; daewa=دعوة
+future=المستقبل; alhawyah=الهوية; qanat9=قناة 9; mdeeh=مادح; alistiqama=الاستقامة; rabiaa=الرابعة
+ahad=الأحد; nojaba=النجباء; watania=الوطنية; eldjazair=الجزائر; zahra=الزهراء; reef=ريف
+almasrawya=المصرية; elmoled=المولد; saout=الصوت; alaqila=العقيلة; alwaqie=الواقع; awhad=أوحد
+alawla=الأولى; falastini=الفلسطيني; albaghdadiya=البغدادية; jumhuria=الجمهورية; riyad=رياض; salihin=الصالحين
+mustakila=المستقلة; m24=إم 24; ganob=الجنوب; etihad=الاتحاد; eshraq=إشراق; naba=نبأ
+turkey=تركيا; oyoun=عيون; hadramout=حضرموت; dafra=الظفرة; mashhad=مشهد; al3ylh=العيلة
+alhara=الحارة; altahoona=الطاحونة; dawaar=الدوار; altamselia=التمثيلية; ostoura=أسطورة; madah=مداح
+als3yda=الصعايدة; madeeh=مادح; hikayh=حكاية; mosr3a=المصارعه; cleopatra=كليوباترا; anewz=إيه نيوز
+fishing=الصيد; elmaarifa=المعرفة; edhakira=الذاكرة; barlamaniya=البرلمانية; tchad=تشاد; sirat=السيرة
+eripm=إيريبم; alitra=العترة; maser=مصر; chebab=الشباب; turkmeneli=تركمان إيلي; afaq=آفاق
+angel=الملاك; baynounah=بينونة; biz=بيز; youm=يوم; alhujja=الحجة; ana=أنا
+sooria=سوريا; ahvaz=الأهواز; atv=إيه تي في; aladalah=العدالة; shashat=شاشات; baneen=بنين
+river=النهر; alzrga=الزرقاء; aldawla=الدولة; ahwas=الأحواز; state=الدولة; suboro=سبورو
+alfarkadain=الفرقدين; marjaeyoun=المرجعيون; awazna1=أوازنا 1; alwesam=الوسام; hagere=هاجري; hamasien=الحماسيين
+television=التلفزيون; makan=مكان; zarok=زاروك; alassema=العاصمة; safwa=الصفوة; hogan=هوجان
+sheba=سبأ; awdeh=عودة; wedo=ويدو; outdoor=الخارجية; wild=وايلد; ayozat=أيوزات
+strongman=سترونج مان; allahdah=الحدث; asil=أصيل; waar=وعّار; alashraf=الأشراف; mahdi=المهدي
+marjaeyat=المرجعيات; aqila=عقيلة; massaya=مسايا; shaaer=شاعر; aghile=أغيل; talebin=الطالبين
+rowaduna=روادنا; sandian=سانديان; aljawadain=الجوادين; athan=أذان; tulkarem=طولكرم; alkawther=الكوثر
+kanon=كانون; shamalia=الشمالية; khartoum=الخرطوم; bawadi=البوادي; hebron=الخليل; alkofiya=الكوفيه
 """
 
     val KNOWN_CHANNELS: Map<String, String> = parsePairs(RAW_KNOWN_CHANNELS)
