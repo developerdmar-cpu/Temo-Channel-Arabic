@@ -1,0 +1,6 @@
+{
+  "name": "معرّب N5300",
+  "description": "أداة تعريب وترتيب وتعديل ملفات قنوات تلفزيون سامسونج N5300 بالكامل مع دعم الترتيب المخصص والقائمة الكاملة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
