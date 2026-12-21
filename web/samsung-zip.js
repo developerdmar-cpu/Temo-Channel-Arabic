@@ -180,7 +180,7 @@ function hasHiddenRowId(db) {
 }
 
 export function ensureZipExtension(name) {
-  const trimmed = String(name || '').trim() || 'Channel_list_N5300.zip';
+  const trimmed = String(name || '').trim() || 'Channel_list_Samsung.zip';
   return trimmed.toLowerCase().endsWith('.zip') ? trimmed : `${trimmed}.zip`;
 }
 
@@ -188,7 +188,7 @@ export async function loadSamsungZipFile(file, onFallbackNotice) {
   const JSZip = await ensureJSZip();
   const SQL = await ensureSqlJs(onFallbackNotice);
 
-  const fileName = file.name || 'Channel_list_N5300.zip';
+  const fileName = file.name || 'Channel_list_Samsung.zip';
   const buf = await file.arrayBuffer();
   if (!buf || buf.byteLength === 0) {
     throw new Error('الملف المختار فارغ (0 بايت).');
@@ -513,7 +513,7 @@ export async function shareOrDownloadZipBytes(bytes, fileName) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     await navigator.share({
       title: safeName,
-      text: 'ملف قنوات سامسونج N5300 بعد التعريب والترتيب',
+      text: 'ملف قنوات سامسونج بعد التعريب والترتيب',
       files: [file],
     });
     return 'shared';

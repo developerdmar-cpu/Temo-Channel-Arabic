@@ -41,7 +41,7 @@ enum class ChannelCategory(
 
 enum class SortMode(val titleAr: String, val subtitleAr: String) {
     SMART_N5300(
-        titleAr = "الترتيب الذكي (N5300)",
+        titleAr = "الترتيب الذكي (سامسونج)",
         subtitleAr = "دينية إسلامية ← مسلسلات مصرية ← أفلام عربي ← أفلام أجنبي ← أخبار ← رياضة ← باقي القنوات",
     ),
     SPEC_CATEGORY(
@@ -62,6 +62,25 @@ enum class ThemeMode(val labelAr: String) {
     SYSTEM("تلقائي"),
     DARK("داكن"),
     LIGHT("فاتح"),
+}
+
+enum class AccentPalette(val labelAr: String, val darkHex: Long, val lightHex: Long) {
+    EMERALD("زمردي", 0xFF39C6AA, 0xFF0A6E5C),
+    SAPPHIRE("أزرق سماوي", 0xFF38BDF8, 0xFF0284C7),
+    VIOLET("بنفسجي ملكي", 0xFFA78BFA, 0xFF7C3AED),
+    AMBER("ذهبي عنبري", 0xFFF0BC58, 0xFFB8801E),
+    ROSE("مرجاني وردي", 0xFFFB7185, 0xFFE11D48),
+    CYAN("فيروزي جليدي", 0xFF2DD4BF, 0xFF0F766E),
+}
+
+enum class AppWallpaper(val labelAr: String) {
+    EMERALD_WAVE("موج زمردي"),
+    AURORA_SAPPHIRE("شفق أزرق"),
+    COSMIC_VIOLET("كون بنفسجي"),
+    AMBER_SILK("حرير ذهبي"),
+    GLACIER_MINT("كريستال جليدي"),
+    CLASSIC_TV("شاشة كلاسيكية"),
+    NONE("بدون صورة"),
 }
 
 enum class TatweelLevel(val level: Int, val labelAr: String) {

@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">معرّب N5300</string>
-    <string name="app_subtitle">منظم ومعرّب قنوات تلفزيون سامسونج N5300</string>
+    <string name="app_name">معرّب سامسونج</string>
+    <string name="app_subtitle">منظم ومعرّب قنوات جميع شاشات سامسونج</string>
     <string name="developer_credit">Developer Temo</string>
     <string name="tab_home">الرئيسية</string>
     <string name="tab_channels">القنوات</string>
-    <string name="tab_guide">الدليل</string>
+    <string name="tab_guide">الإعدادات</string>
     <string name="import_button">استيراد ملف القنوات (.zip)</string>
     <string name="apply_button">طبّق التعريب والترتيب</string>
     <string name="export_button">حفظ الملف الجديد</string>

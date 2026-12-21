@@ -1297,3 +1297,353 @@ html, body {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* ==================== GLASS UI 2026 SYSTEM ==================== */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-border-subtle: rgba(15, 23, 20, 0.12);
+  --glass-shadow: 0 10px 32px rgba(7, 25, 22, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --scrim-bg: linear-gradient(155deg, rgba(244, 246, 243, 0.86) 0%, rgba(235, 240, 238, 0.78) 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-bg: rgba(13, 20, 20, 0.56);
+    --glass-bg-strong: rgba(12, 18, 19, 0.76);
+    --glass-border: rgba(255, 255, 255, 0.17);
+    --glass-border-subtle: rgba(255, 255, 255, 0.10);
+    --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --scrim-bg: linear-gradient(160deg, rgba(6, 10, 12, 0.52) 0%, rgba(7, 13, 15, 0.68) 100%);
+  }
+}
+
+:root[data-theme="dark"] {
+  --glass-bg: rgba(13, 20, 20, 0.56);
+  --glass-bg-strong: rgba(12, 18, 19, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.17);
+  --glass-border-subtle: rgba(255, 255, 255, 0.10);
+  --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --scrim-bg: linear-gradient(160deg, rgba(6, 10, 12, 0.52) 0%, rgba(7, 13, 15, 0.68) 100%);
+}
+
+/* 6 Selectable Accent Color Palettes */
+:root[data-accent="emerald"] { --primary: #0A6E5C; --primary-container: #D5F3EB; --on-primary-container: #062D25; --secondary: #B8801E; }
+:root[data-accent="sapphire"] { --primary: #0284C7; --primary-container: #D8F0FF; --on-primary-container: #053352; --secondary: #4F46E5; }
+:root[data-accent="violet"] { --primary: #7C3AED; --primary-container: #EDE3FF; --on-primary-container: #2E1065; --secondary: #06B6D4; }
+:root[data-accent="amber"] { --primary: #B45309; --primary-container: #FEF0D2; --on-primary-container: #451A03; --secondary: #0D9488; }
+:root[data-accent="rose"] { --primary: #E11D48; --primary-container: #FFE4EA; --on-primary-container: #4C0519; --secondary: #D97706; }
+:root[data-accent="cyan"] { --primary: #0F766E; --primary-container: #CCFBF1; --on-primary-container: #134E4A; --secondary: #0284C7; }
+
+:root[data-theme="dark"][data-accent="emerald"] { --primary: #39C6AA; --on-primary: #03211B; --primary-container: rgba(57, 198, 170, 0.18); --on-primary-container: #B5FAEA; --secondary: #F0BC58; }
+:root[data-theme="dark"][data-accent="sapphire"] { --primary: #38BDF8; --on-primary: #042130; --primary-container: rgba(56, 189, 248, 0.20); --on-primary-container: #C6ECFF; --secondary: #A5B4FC; }
+:root[data-theme="dark"][data-accent="violet"] { --primary: #A78BFA; --on-primary: #1F0B48; --primary-container: rgba(167, 139, 250, 0.20); --on-primary-container: #E5DBFF; --secondary: #67E8F9; }
+:root[data-theme="dark"][data-accent="amber"] { --primary: #F0BC58; --on-primary: #2D1900; --primary-container: rgba(240, 188, 88, 0.20); --on-primary-container: #FFE7B3; --secondary: #5EEAD4; }
+:root[data-theme="dark"][data-accent="rose"] { --primary: #FB7185; --on-primary: #3A0411; --primary-container: rgba(251, 113, 133, 0.20); --on-primary-container: #FFD1D9; --secondary: #FCD34D; }
+:root[data-theme="dark"][data-accent="cyan"] { --primary: #2DD4BF; --on-primary: #022622; --primary-container: rgba(45, 212, 191, 0.20); --on-primary-container: #B8FFF4; --secondary: #7DD3FC; }
+
+/* Full-Viewport Wallpaper Background Layer */
+html, body {
+  background: transparent;
+}
+
+body {
+  position: relative;
+  background-color: var(--bg);
+}
+
+.bg-layer, .bg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.bg-layer {
+  background-color: var(--bg);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: background-image 0.35s ease, opacity 0.35s ease;
+  transform: scale(1.02);
+}
+
+.bg-scrim {
+  z-index: -1;
+  background: var(--scrim-bg);
+}
+
+:root[data-bg="emerald"] .bg-layer { background-image: url('./assets/bg-emerald.jpg'); }
+:root[data-bg="sapphire"] .bg-layer { background-image: url('./assets/bg-sapphire.jpg'); }
+:root[data-bg="violet"] .bg-layer { background-image: url('./assets/bg-violet.jpg'); }
+:root[data-bg="amber"] .bg-layer { background-image: url('./assets/bg-amber.jpg'); }
+:root[data-bg="glacier"] .bg-layer { background-image: url('./assets/bg-glacier.jpg'); }
+:root[data-bg="classic"] .bg-layer { background-image: url('./assets/hero-banner.jpg'); }
+:root[data-bg="none"] .bg-layer {
+  background-image: radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 46%),
+                    radial-gradient(circle at 86% 80%, color-mix(in srgb, var(--secondary) 18%, transparent), transparent 48%);
+}
+
+/* Glass Surfaces */
+.card, .modal-sheet, .nav-shell, .channels-sticky {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow);
+}
+
+.nav-shell {
+  background: var(--glass-bg-strong) !important;
+}
+
+.channels-sticky {
+  border-radius: 22px;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+}
+
+.hero-card {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  border-radius: 26px;
+}
+
+.hero-card .hero-scrim {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  background: linear-gradient(155deg, rgba(6, 22, 20, 0.72) 0%, rgba(8, 16, 20, 0.56) 60%, rgba(5, 10, 14, 0.76) 100%);
+}
+
+.hero-card.dragover {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 45%, transparent), 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+
+.card-export {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, var(--glass-bg-strong)), var(--glass-bg)) !important;
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--glass-border)) !important;
+}
+
+.switch-row, .radio-card, .stat-pill, .meta-box, .preview-box, .ch-row {
+  background: color-mix(in srgb, var(--glass-bg-strong) 72%, transparent);
+  border-color: var(--glass-border-subtle);
+}
+
+.radio-card.selected {
+  background: color-mix(in srgb, var(--primary) 15%, var(--glass-bg-strong));
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 78%, var(--secondary)));
+  color: var(--on-primary);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 34%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.btn-hero {
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 82%, #ffffff));
+  color: var(--on-primary);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+/* 3-Step Visual Workflow Bar */
+.workflow-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.wf-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 8px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border-subtle);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.wf-step.active {
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  background: color-mix(in srgb, var(--primary) 16%, var(--glass-bg-strong));
+}
+
+.wf-step.done {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+.wf-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Wallpaper Picker Grid (6 Images + None) */
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.wp-card {
+  position: relative;
+  height: 68px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--glass-border-subtle);
+  cursor: pointer;
+  background-color: var(--surface-variant);
+  background-size: cover;
+  background-position: center;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wp-card:hover {
+  transform: translateY(-2px);
+}
+
+.wp-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
+.wp-label {
+  width: 100%;
+  padding: 4px 6px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.wp-check {
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Accent Color Swatch Grid */
+.accent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.accent-chip {
+  min-height: 44px;
+  border-radius: 13px;
+  border: 1.5px solid var(--glass-border-subtle);
+  background: color-mix(in srgb, var(--glass-bg-strong) 70%, transparent);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: border-color 0.16s ease, transform 0.14s ease;
+}
+
+.accent-chip:hover {
+  transform: translateY(-1px);
+}
+
+.accent-chip.active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--glass-bg-strong));
+}
+
+.accent-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  flex-shrink: 0;
+}
+
+/* About & Developer Card */
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.about-tile {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--glass-bg-strong) 62%, transparent);
+  border: 1px solid var(--glass-border-subtle);
+}
+
+.about-tile-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.about-tile-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--fg);
+  margin-top: 2px;
+}
+
+.sig-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 26%, rgba(8, 22, 22, 0.90)) 0%, rgba(7, 16, 20, 0.88) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--primary) 38%, rgba(255, 255, 255, 0.18)) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* Readability Boost for Inputs & Textareas */
+.field-input, .field-textarea {
+  background: color-mix(in srgb, var(--glass-bg-strong) 88%, transparent) !important;
+  color: var(--fg) !important;
+  border-color: var(--glass-border-subtle) !important;
+}
+
+.field-input:focus, .field-textarea:focus {
+  border-color: var(--primary) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}

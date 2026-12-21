@@ -1,4 +1,4 @@
-const CACHE = 'temo-n5300-web-v3';
+const CACHE = 'temo-samsung-glass-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,11 @@ const ASSETS = [
   './manifest.webmanifest',
   './assets/icon.png',
   './assets/hero-banner.jpg',
+  './assets/bg-emerald.jpg',
+  './assets/bg-sapphire.jpg',
+  './assets/bg-violet.jpg',
+  './assets/bg-amber.jpg',
+  './assets/bg-glacier.jpg',
   './assets/cairo.ttf',
   './assets/jetbrains_mono.ttf',
 ];

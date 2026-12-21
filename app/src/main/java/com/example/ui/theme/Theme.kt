@@ -12,35 +12,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.data.AccentPalette
 
-private val AppDarkColorScheme = darkColorScheme(
-    primary = EmeraldPrimaryDark,
-    onPrimary = Color(0xFF03211B),
-    primaryContainer = EmeraldContainerDark,
-    onPrimaryContainer = Color(0xFF9DF0DF),
+private fun buildDarkColorScheme(accent: AccentPalette) = darkColorScheme(
+    primary = Color(accent.darkHex),
+    onPrimary = Color(0xFF041414),
+    primaryContainer = Color(accent.darkHex).copy(alpha = 0.22f),
+    onPrimaryContainer = Color(0xFFEDF7F6),
     secondary = BrassGoldDark,
     onSecondary = Color(0xFF2B1C00),
     secondaryContainer = BrassContainerDark,
     onSecondaryContainer = Color(0xFFFFDEA0),
     tertiary = SlateAccentDark,
     onTertiary = Color(0xFF062530),
-    background = DarkBackground,
+    background = Color(0xFF080E0E),
     onBackground = DarkOnBackground,
-    surface = DarkSurface,
+    surface = Color(0xD910191A),
     onSurface = DarkOnBackground,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = DarkMuted,
-    outline = DarkOutline,
-    outlineVariant = Color(0xFF1F2E2B),
+    surfaceVariant = Color(0xCC192526),
+    onSurfaceVariant = Color(0xFFB3C3BF),
+    outline = Color(0x38FFFFFF),
+    outlineVariant = Color(0x28FFFFFF),
     error = SignalErrorDark,
     onError = Color(0xFF3E0A05),
 )
 
-private val AppLightColorScheme = lightColorScheme(
-    primary = EmeraldPrimary,
+private fun buildLightColorScheme(accent: AccentPalette) = lightColorScheme(
+    primary = Color(accent.lightHex),
     onPrimary = Color.White,
-    primaryContainer = EmeraldContainerLight,
-    onPrimaryContainer = Color(0xFF05382E),
+    primaryContainer = Color(accent.lightHex).copy(alpha = 0.16f),
+    onPrimaryContainer = Color(0xFF0F1F1D),
     secondary = BrassGold,
     onSecondary = Color.White,
     secondaryContainer = BrassContainerLight,
@@ -49,29 +50,34 @@ private val AppLightColorScheme = lightColorScheme(
     onTertiary = Color.White,
     background = LightBackground,
     onBackground = LightOnBackground,
-    surface = LightSurface,
+    surface = Color(0xDDFBFBF9),
     onSurface = LightOnBackground,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightMuted,
-    outline = LightOutline,
-    outlineVariant = Color(0xFFE4E2DA),
+    surfaceVariant = Color(0xCCF0EFEA),
+    onSurfaceVariant = Color(0xFF4A5350),
+    outline = Color(0x2915221E),
+    outlineVariant = Color(0x1F15221E),
     error = SignalError,
     onError = Color.White,
 )
 
 private val AppShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
 fun SamsungN5300Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    accentPalette: AccentPalette = AccentPalette.EMERALD,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) AppDarkColorScheme else AppLightColorScheme
+    val colorScheme = if (darkTheme) {
+        buildDarkColorScheme(accentPalette)
+    } else {
+        buildLightColorScheme(accentPalette)
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = colorScheme,

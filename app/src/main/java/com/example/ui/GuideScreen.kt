@@ -1,10 +1,14 @@
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,14 +28,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material.icons.rounded.Brightness4
 import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +48,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,11 +61,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.AccentPalette
+import com.example.data.AppWallpaper
 import com.example.data.ChannelArabizer
 import com.example.data.Dictionaries
 import com.example.data.SelfTestCase
@@ -65,10 +82,14 @@ import com.example.ui.theme.EmeraldDeep
 import com.example.ui.theme.JetBrainsMonoFamily
 import com.example.viewmodel.AppUiState
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun GuideScreen(
     state: AppUiState,
     onThemeModeSelect: (ThemeMode) -> Unit,
+    onAccentPaletteSelect: (AccentPalette) -> Unit,
+    onWallpaperSelect: (AppWallpaper) -> Unit,
+    onAllowMachineFallbackToggle: (Boolean) -> Unit,
     onUserDictChange: (String) -> Unit,
     onRunSelfTests: () -> Unit,
     modifier: Modifier = Modifier,
@@ -127,17 +148,17 @@ fun GuideScreen(
                 )
             }
 
-            // Theme Appearance Selector
+            // Glass UI 2026 Appearance, Wallpaper & Color Palette Settings
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -148,11 +169,19 @@ fun GuideScreen(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Text(
-                                text = "مظهر التطبيق",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            )
+                            Column {
+                                Text(
+                                    text = "إعدادات المظهر الزجاجي",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                )
+                                Text(
+                                    text = "Glass UI 2026 • اختر الوضع واللون والخلفية",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
+
                         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                             ThemeMode.entries.forEachIndexed { idx, mode ->
                                 SegmentedButton(
@@ -163,6 +192,202 @@ fun GuideScreen(
                                 ) {
                                     Text(mode.labelAr)
                                 }
+                            }
+                        }
+
+                        // Wallpaper Gallery (6 high-res wallpapers + None)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Wallpaper,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = "خلفية التطبيق",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            )
+                        }
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            items(AppWallpaper.entries) { wp ->
+                                val selected = state.wallpaper == wp
+                                val resId = wallpaperDrawableRes(wp)
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    border = BorderStroke(
+                                        width = if (selected) 2.5.dp else 1.dp,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                                    ),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                    modifier = Modifier
+                                        .width(96.dp)
+                                        .height(82.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable { onWallpaperSelect(wp) }
+                                        .testTag("wallpaper_${wp.name.lowercase()}"),
+                                ) {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        if (resId != null) {
+                                            Image(
+                                                painter = painterResource(id = resId),
+                                                contentDescription = wp.labelAr,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxSize(),
+                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .background(
+                                                        Brush.verticalGradient(
+                                                            listOf(
+                                                                Color.Transparent,
+                                                                Color.Black.copy(alpha = 0.72f),
+                                                            )
+                                                        )
+                                                    )
+                                            )
+                                        } else {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .background(
+                                                        Brush.linearGradient(
+                                                            listOf(
+                                                                Color(0xFF102022),
+                                                                Color(0xFF0A1416),
+                                                            )
+                                                        )
+                                                    )
+                                            )
+                                        }
+                                        if (selected) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(6.dp)
+                                                    .size(22.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.primary),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = "مختارة",
+                                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                                    modifier = Modifier.size(14.dp),
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = wp.labelAr,
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = Color.White,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier
+                                                .align(Alignment.BottomCenter)
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 4.dp, vertical = 5.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Accent Color Palettes (6 colors)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ColorLens,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = "لون التمييز والأزرار",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            )
+                        }
+
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            AccentPalette.entries.forEach { palette ->
+                                val selected = state.accentPalette == palette
+                                val swatchColor = Color(palette.darkHex)
+                                Surface(
+                                    onClick = { onAccentPaletteSelect(palette) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (selected) swatchColor.copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                    border = BorderStroke(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) swatchColor else MaterialTheme.colorScheme.outlineVariant,
+                                    ),
+                                    modifier = Modifier.testTag("accent_${palette.name.lowercase()}"),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(16.dp)
+                                                .clip(CircleShape)
+                                                .background(swatchColor),
+                                        )
+                                        Text(
+                                            text = palette.labelAr,
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        // Trusted Lookup Fallback Toggle
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "استخدام ترجمة مساعدة كخيار احتياطي",
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    )
+                                    Text(
+                                        text = "الوضع الافتراضي متوقف لضمان جلب الأسماء الرسمية فقط من ويكيبيديا وويكي بيانات دون ترجمة حرفية خاطئة.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(
+                                    checked = state.allowMachineFallback,
+                                    onCheckedChange = onAllowMachineFallbackToggle,
+                                    modifier = Modifier.testTag("toggle_machine_fallback"),
+                                )
                             }
                         }
                     }
@@ -327,7 +552,7 @@ fun GuideScreen(
                 }
             }
 
-            // Samsung N5300 USB Transfer Guide
+            // All Samsung Smart TVs USB Transfer Guide
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -349,7 +574,7 @@ fun GuideScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Text(
-                                text = "خطوات التشغيل على سامسونج N5300",
+                                text = "خطوات التشغيل على جميع شاشات سامسونج",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             )
                         }
@@ -372,12 +597,20 @@ fun GuideScreen(
                 }
             }
 
+            // About & Copyright Card
+            item {
+                AboutRightsCard(
+                    knownCount = Dictionaries.KNOWN_CHANNELS.size,
+                    wordCount = Dictionaries.WORD_DICTIONARY.size,
+                )
+            }
+
             // Honest TV Limitations Card
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(
@@ -409,7 +642,7 @@ fun GuideScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = "• الخصوصية: التطبيق بدون Firebase وبدون أي مفتاح API. كل ملفات القنوات وقواعد SQLite تُعالَج محليًا على هاتفك فقط. عند استخدام زر الترجمة المجانية تُرسل أسماء القنوات النصية فقط دون الملف أو قاعدة البيانات.",
+                            text = "• الخصوصية: التطبيق بدون Firebase وبدون أي مفتاح API. كل ملفات القنوات وقواعد SQLite تُعالَج محليًا على هاتفك فقط. عند استخدام زر الجلب الموثوق تُرسل أسماء القنوات النصية فقط إلى ويكيبيديا وويكي بيانات دون الملف أو قاعدة البيانات.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -521,7 +754,7 @@ private fun DeveloperSignatureCard(
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Column {
                                 Text(
-                                    text = "DEVELOPED BY",
+                                    text = "DEVELOPED BY • © 2026",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = JetBrainsMonoFamily,
                                     ),
@@ -541,7 +774,7 @@ private fun DeveloperSignatureCard(
 
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.1f),
+                        color = Color.White.copy(alpha = 0.12f),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -555,9 +788,8 @@ private fun DeveloperSignatureCard(
                                 modifier = Modifier.size(14.dp),
                             )
                             Text(
-                                text = "N5300",
+                                text = "جميع شاشات سامسونج",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFamily = JetBrainsMonoFamily,
                                     fontWeight = FontWeight.Bold,
                                 ),
                                 color = Color.White,
@@ -567,7 +799,7 @@ private fun DeveloperSignatureCard(
                 }
 
                 Text(
-                    text = "تطبيق مخصص لتعريب وترتيب وتعديل ملفات قنوات تلفزيون سامسونج N5300 مع الحفاظ الكامل على معرّفات srvId وقوائم المفضلة SRV_FAV.",
+                    text = "معرّب سامسونج — تطبيق شامل لتعريب وترتيب وتعديل ملفات قنوات جميع شاشات سامسونج الذكية بدقة عالية، مع الحفاظ الكامل على معرّفات srvId وقوائم المفضلة SRV_FAV.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFD0E3DF),
                 )
@@ -600,8 +832,8 @@ private fun DeveloperSignatureCard(
                         color = Color.White.copy(alpha = 0.08f),
                     ) {
                         Text(
-                            text = "كلماتك: $userDictCount",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = "إصدار 2026",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = Color(0xFFFFDEA0),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         )
@@ -610,6 +842,118 @@ private fun DeveloperSignatureCard(
             }
         }
     }
+}
+
+@Composable
+private fun AboutRightsCard(
+    knownCount: Int,
+    wordCount: Int,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Shield,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "نبذة عن التطبيق والحقوق",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                )
+            }
+            Text(
+                text = "«معرّب سامسونج» أداة عربية متكاملة لتسهيل قراءة ملفات قنوات جميع شاشات سامسونج الذكية (.zip)، وتعريب أسماء القنوات بقاموس موثوق وإملاء تلقائي دقيق، وترتيب القنوات حسب الأقسام، وتصدير ملف سليم ومفحوص جاهز للاستيراد عبر USB.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AboutInfoTile(
+                        label = "المطور",
+                        value = "Developer Temo",
+                        modifier = Modifier.weight(1f),
+                    )
+                    AboutInfoTile(
+                        label = "سنة الإنشاء والحقوق",
+                        value = "© 2026 جميع الحقوق محفوظة",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AboutInfoTile(
+                        label = "الأجهزة المدعومة",
+                        value = "جميع شاشات سامسونج",
+                        modifier = Modifier.weight(1f),
+                    )
+                    AboutInfoTile(
+                        label = "الخصوصية والمعالجة",
+                        value = "محلي 100% ($knownCount قناة / $wordCount كلمة)",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutInfoTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+private fun wallpaperDrawableRes(wp: AppWallpaper): Int? = when (wp) {
+    AppWallpaper.EMERALD_WAVE -> R.drawable.bg_emerald_wave_1797814328483
+    AppWallpaper.AURORA_SAPPHIRE -> R.drawable.bg_aurora_sapphire_1797814328977
+    AppWallpaper.COSMIC_VIOLET -> R.drawable.bg_cosmic_violet_1797814328799
+    AppWallpaper.AMBER_SILK -> R.drawable.bg_amber_desert_1797814329610
+    AppWallpaper.GLACIER_MINT -> R.drawable.bg_glacier_mint_1797814329374
+    AppWallpaper.CLASSIC_TV -> R.drawable.img_hero_tv_banner_1797648833296
+    AppWallpaper.NONE -> null
 }
 
 @Composable

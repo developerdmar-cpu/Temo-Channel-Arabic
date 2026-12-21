@@ -265,7 +265,7 @@ private fun HeroImportCard(
             // Generated Hero Art Background
             Image(
                 painter = painterResource(id = R.drawable.img_hero_tv_banner_1797648833296),
-                contentDescription = "خلفية تلفزيون سامسونج N5300",
+                contentDescription = "خلفية تلفزيون سامسونج الذكي",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .matchParentSize(),
@@ -313,9 +313,8 @@ private fun HeroImportCard(
                                 modifier = Modifier.size(14.dp),
                             )
                             Text(
-                                text = "Samsung N5300",
+                                text = "جميع شاشات سامسونج",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    fontFamily = JetBrainsMonoFamily,
                                     fontWeight = FontWeight.Bold,
                                 ),
                                 color = Color(0xFF9AF7E2),
@@ -328,12 +327,12 @@ private fun HeroImportCard(
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "معرّب قنوات سامسونج",
+                        text = "معرّب سامسونج",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                         color = Color.White,
                     )
                     Text(
-                        text = "استورد ملف القنوات (.zip) من هاتفك لتعريب جميع الأسماء وترتيبها تلقائيًا بالقائمة الكاملة دون حد أقصى.",
+                        text = "استورد ملف القنوات (.zip) من أي شاشة سامسونج ذكية لتعريب جميع الأسماء وترتيبها تلقائيًا بالقائمة الكاملة.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFD6E6E2),
                     )
@@ -969,7 +968,7 @@ private fun ProcessingOptionsCard(
                                 strokeWidth = 2.dp,
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(state.aiProgressText.ifBlank { "بتترجم مجانًا..." })
+                            Text(state.aiProgressText.ifBlank { "جاري البحث الموثوق..." })
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,
@@ -977,11 +976,11 @@ private fun ProcessingOptionsCard(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("ترجم الباقي مجانًا من النت (${state.remainingUntranslatedCount})")
+                            Text("جلب الأسماء الرسمية من النت (${state.remainingUntranslatedCount})")
                         }
                     }
                     Text(
-                        text = "بدون API وبدون Firebase — يبعت أسماء القنوات فقط (نص عادي، مش ملف القنوات) لخدمة ترجمة مجانية. مش بيغيّر الأسماء اللي عدّلتها أو الموجودة في القاموس، ويفضّل مراجعة النتيجة قبل الحفظ.",
+                        text = "يستخدم مصادر موثوقة أولًا (ويكيبيديا وويكي بيانات) لجلب الاسم العربي الرسمي الصحيح للقناة بدون ترجمة حرفية خاطئة — بدون Firebase أو مفتاح API.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1005,7 +1004,7 @@ private fun SmartOrderPreviewCard() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "ترتيب القنوات المجهّز لسامسونج N5300",
+                text = "الترتيب الذكي لجميع شاشات سامسونج",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
             )

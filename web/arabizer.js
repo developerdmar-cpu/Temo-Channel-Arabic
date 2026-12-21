@@ -28,7 +28,7 @@ export const CATEGORY_BY_ID = Object.fromEntries(CHANNEL_CATEGORIES.map((c) => [
 export const SORT_MODES = [
   {
     id: 'SMART_N5300',
-    titleAr: 'الترتيب الذكي (N5300)',
+    titleAr: 'الترتيب الذكي (سامسونج)',
     subtitleAr: 'دينية إسلامية ← مسلسلات مصرية ← أفلام عربي ← أفلام أجنبي ← أخبار ← رياضة ← باقي القنوات',
   },
   {

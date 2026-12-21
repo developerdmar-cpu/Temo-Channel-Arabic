@@ -30,7 +30,7 @@ class SamsungZipRepository(private val context: Context) {
     private fun exportDir(): File = File(context.cacheDir, "exports").apply { mkdirs() }
 
     suspend fun loadPackage(uri: Uri): LoadedPackage = withContext(Dispatchers.IO) {
-        val fileName = resolveFileName(uri) ?: "Channel_list_N5300.zip"
+        val fileName = resolveFileName(uri) ?: "Channel_list_Samsung.zip"
         val rawEntries = readAllZipEntriesRobustly(uri)
 
         if (rawEntries.isEmpty()) {
@@ -483,6 +483,30 @@ class SamsungZipRepository(private val context: Context) {
         prefs.edit().putString("theme_mode", mode.name).apply()
     }
 
+    fun loadAccentPalette(): AccentPalette {
+        val name = prefs.getString("accent_palette", AccentPalette.EMERALD.name)
+        return AccentPalette.entries.firstOrNull { it.name == name } ?: AccentPalette.EMERALD
+    }
+
+    fun saveAccentPalette(palette: AccentPalette) {
+        prefs.edit().putString("accent_palette", palette.name).apply()
+    }
+
+    fun loadWallpaper(): AppWallpaper {
+        val name = prefs.getString("app_wallpaper", AppWallpaper.EMERALD_WAVE.name)
+        return AppWallpaper.entries.firstOrNull { it.name == name } ?: AppWallpaper.EMERALD_WAVE
+    }
+
+    fun saveWallpaper(wallpaper: AppWallpaper) {
+        prefs.edit().putString("app_wallpaper", wallpaper.name).apply()
+    }
+
+    fun loadAllowMachineFallback(): Boolean = prefs.getBoolean("allow_machine_fallback", false)
+
+    fun saveAllowMachineFallback(enabled: Boolean) {
+        prefs.edit().putBoolean("allow_machine_fallback", enabled).apply()
+    }
+
     private fun parseMetadataXml(entries: List<RawZipEntry>): MetadataInfo {
         val metaEntry = entries.firstOrNull {
             !it.isDirectory && it.name.substringAfterLast('/').equals("metadata.xml", ignoreCase = true)
@@ -501,7 +525,7 @@ class SamsungZipRepository(private val context: Context) {
     }
 
     private fun ensureZipExtension(name: String): String {
-        val trimmed = name.trim().ifEmpty { "Channel_list_N5300.zip" }
+        val trimmed = name.trim().ifEmpty { "Channel_list_Samsung.zip" }
         return if (trimmed.lowercase().endsWith(".zip")) trimmed else "$trimmed.zip"
     }
 

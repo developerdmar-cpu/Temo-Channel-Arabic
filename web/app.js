@@ -21,14 +21,39 @@ import {
 } from './samsung-zip.js';
 import { runSelfTests } from './self-test.js';
 import { TATWEEL_LEVELS, stretch } from './tatweel.js';
-import { translateBatchOnline } from './translator.js';
+import { translateBatchDetailed } from './translator.js';
 
 const STORAGE_THEME = 'temo_n5300_theme';
+const STORAGE_ACCENT = 'temo_samsung_accent';
+const STORAGE_BG = 'temo_samsung_bg';
+const STORAGE_MACHINE_FALLBACK = 'temo_samsung_machine_fallback';
 const STORAGE_USER_DICT = 'temo_n5300_user_dict';
+
+const WALLPAPERS = [
+  { id: 'emerald', label: 'موج زمردي', preview: './assets/bg-emerald.jpg' },
+  { id: 'sapphire', label: 'شفق أزرق', preview: './assets/bg-sapphire.jpg' },
+  { id: 'violet', label: 'كون بنفسجي', preview: './assets/bg-violet.jpg' },
+  { id: 'amber', label: 'حرير ذهبي', preview: './assets/bg-amber.jpg' },
+  { id: 'glacier', label: 'كريستال جليدي', preview: './assets/bg-glacier.jpg' },
+  { id: 'classic', label: 'شاشة كلاسيكية', preview: './assets/hero-banner.jpg' },
+  { id: 'none', label: 'بدون صورة', preview: '' },
+];
+
+const ACCENTS = [
+  { id: 'emerald', label: 'زمردي', color: '#39C6AA' },
+  { id: 'sapphire', label: 'أزرق سماوي', color: '#38BDF8' },
+  { id: 'violet', label: 'بنفسجي ملكي', color: '#A78BFA' },
+  { id: 'amber', label: 'ذهبي عنبري', color: '#F0BC58' },
+  { id: 'rose', label: 'مرجاني وردي', color: '#FB7185' },
+  { id: 'cyan', label: 'فيروزي جليدي', color: '#2DD4BF' },
+];
 
 const state = {
   activeTab: 'HOME',
   themeMode: localStorage.getItem(STORAGE_THEME) || 'DARK',
+  accentColor: localStorage.getItem(STORAGE_ACCENT) || 'emerald',
+  wallpaper: localStorage.getItem(STORAGE_BG) || 'emerald',
+  allowMachineFallback: localStorage.getItem(STORAGE_MACHINE_FALLBACK) === '1',
   isLoading: false,
   isExporting: false,
   isTranslating: false,
@@ -45,6 +70,7 @@ const state = {
   userDictText: localStorage.getItem(STORAGE_USER_DICT) || '',
   remainingUnknownWords: 0,
   unmatchedCustomLines: [],
+  hasAppliedOnce: false,
   searchQuery: '',
   selectedCategory: null,
   onlyModified: false,
@@ -94,10 +120,12 @@ function applyTheme() {
   } else {
     root.setAttribute('data-theme', state.themeMode.toLowerCase());
   }
+  root.setAttribute('data-accent', state.accentColor || 'emerald');
+  root.setAttribute('data-bg', state.wallpaper || 'emerald');
 }
 
 function getNormalizedOutputName() {
-  const base = state.outputFileName.trim() || state.loadedPackage?.fileName || 'Channel_list_N5300.zip';
+  const base = state.outputFileName.trim() || state.loadedPackage?.fileName || 'Channel_list_Samsung.zip';
   return ensureZipExtension(base);
 }
 
@@ -259,29 +287,35 @@ async function handleFreeOnlineTranslate() {
   state.isTranslating = true;
   state.errorBanner = null;
   let processed = 0;
-  let accepted = 0;
+  let trustedTotal = 0;
+  let fallbackTotal = 0;
   let batchErr = null;
   const total = remainingUnique.length;
-  state.translateProgressText = `بتترجم مجانًا 0 من ${total}...`;
+  state.translateProgressText = `جاري البحث في ويكيبيديا وويكي بيانات 0 من ${total}...`;
   renderCurrentTab();
 
-  const BATCH = 20;
+  const BATCH = 12;
   try {
     for (let i = 0; i < total; i += BATCH) {
       const batch = remainingUnique.slice(i, i + BATCH);
-      let map;
+      let resp;
       try {
-        map = await translateBatchOnline(batch);
+        resp = await translateBatchDetailed(batch, {
+          allowMachineFallback: state.allowMachineFallback,
+        });
       } catch (err) {
-        batchErr = err?.message || 'توقفت الترجمة بسبب خطأ في الاتصال.';
+        batchErr = err?.message || 'توقف البحث بسبب خطأ في الاتصال.';
         break;
       }
       processed += batch.length;
+      const map = resp?.results || {};
+      const sources = resp?.sources || {};
       if (Object.keys(map).length > 0) {
         state.channels = state.channels.map((ch) => {
           const tr = map[ch.englishName];
           if (tr && !ch.isManualName && !ch.matchedKnownDict && ch.arabicName === ch.englishName) {
-            accepted++;
+            if (sources[ch.englishName] === 'ترجمة مساعدة') fallbackTotal++;
+            else trustedTotal++;
             return {
               ...ch,
               arabicName: tr,
@@ -292,18 +326,24 @@ async function handleFreeOnlineTranslate() {
           return ch;
         });
       }
-      state.translateProgressText = `بتترجم مجانًا ${processed} من ${total}...`;
+      state.translateProgressText = `جاري التحقق من الأسماء الرسمية ${processed} من ${total}...`;
       renderCurrentTab();
     }
   } finally {
     state.isTranslating = false;
     state.translateProgressText = '';
-    const summary = batchErr
-      ? `${batchErr}${accepted > 0 ? ` — تم الاحتفاظ بـ ${accepted} قناة.` : ''}`
-      : `تمت ترجمة ${accepted} قناة مجانًا من النت (بدون Firebase أو API). راجع الأسماء قبل الحفظ.`;
+    const totalAccepted = trustedTotal + fallbackTotal;
+    let summary;
+    if (batchErr) {
+      summary = `${batchErr}${totalAccepted > 0 ? ` — تم الاحتفاظ بـ ${totalAccepted} قناة.` : ''}`;
+    } else if (totalAccepted === 0) {
+      summary = 'لم يتم العثور على أسماء عربية رسمية إضافية في المصادر الموثوقة (ويكيبيديا / ويكي بيانات). يمكنك إضافتها في «قاموس كلماتك» أو تفعيل الترجمة المساعدة من الإعدادات.';
+    } else {
+      summary = `تم جلب ${trustedTotal} اسم موثوق من ويكيبيديا/ويكي بيانات${fallbackTotal > 0 ? ` و${fallbackTotal} عبر الترجمة المساعدة` : ''}. راجع الأسماء قبل الحفظ.`;
+    }
     if (batchErr) state.errorBanner = summary;
     else state.successBanner = summary;
-    showToast(summary, Boolean(batchErr && accepted === 0));
+    showToast(summary, Boolean(batchErr && totalAccepted === 0));
     renderAll();
   }
 }
@@ -409,21 +449,40 @@ function renderHome() {
   const counts = getCategoryCounts();
   const primaryCats = CHANNEL_CATEGORIES.filter((c) => c.isPrimary);
 
+  const step1State = pkg ? 'done' : 'active';
+  const step2State = !pkg ? '' : renamed > 0 ? 'done' : 'active';
+  const step3State = pkg && renamed > 0 ? 'active' : '';
+
   let html = `
     <div class="hero-card" id="hero-drop-zone">
       <div class="hero-scrim">
         <div class="hero-top-row">
-          <span class="chip-model">📺 Samsung N5300</span>
-          <span class="dev-badge">&lt;/&gt; Developer Temo</span>
+          <span class="chip-model">📺 جميع شاشات سامسونج</span>
+          <span class="dev-badge">&lt;/&gt; Developer Temo © 2026</span>
         </div>
         <div>
-          <h1 class="hero-title">معرّب قنوات سامسونج</h1>
-          <p class="hero-desc">استورد ملف القنوات (.zip) من الهاتف أو الكمبيوتر لتعريب جميع الأسماء وترتيبها تلقائيًا مباشرة داخل المتصفح — ملفاتك لا تغادر جهازك.</p>
+          <h1 class="hero-title">معرّب سامسونج</h1>
+          <p class="hero-desc">استورد ملف القنوات (.zip) من أي شاشة سامسونج ذكية لتعريب جميع الأسماء وترتيبها تلقائيًا بتصميم زجاجي سريع وآمن — ملفاتك لا تغادر جهازك أبدًا.</p>
         </div>
         <button type="button" class="btn btn-hero" id="btn-import-hero" ${state.isLoading || state.isExporting ? 'disabled' : ''}>
           ${state.isLoading ? '<span class="spinner"></span> جاري القراءة...' : pkg ? '⬆️ اختيار ملف آخر' : '⬆️ استيراد ملف القنوات (.zip)'}
         </button>
         <div class="drop-hint">أو اسحب ملف القنوات .zip وأفلته هنا مباشرة</div>
+      </div>
+    </div>
+
+    <div class="workflow-bar" aria-label="خطوات العمل">
+      <div class="wf-step ${step1State}">
+        <span class="wf-dot">${pkg ? '✓' : '1'}</span>
+        <span>استيراد الملف</span>
+      </div>
+      <div class="wf-step ${step2State}">
+        <span class="wf-dot">${step2State === 'done' ? '✓' : '2'}</span>
+        <span>تعريب وترتيب</span>
+      </div>
+      <div class="wf-step ${step3State}">
+        <span class="wf-dot">3</span>
+        <span>حفظ للفلاشة</span>
       </div>
     </div>
   `;
@@ -447,8 +506,8 @@ function renderHome() {
   if (!pkg) {
     html += `
       <div class="card">
-        <h2 class="card-title">ترتيب القنوات المجهّز لسامسونج N5300</h2>
-        <p class="card-subtitle">بمجرد استيراد الملف والضغط على تطبيق، تُرتّب القنوات تلقائيًا بهذا التسلسل ثم باقي القنوات والقنوات التجريبية في الآخر:</p>
+        <h2 class="card-title">الترتيب الذكي لجميع شاشات سامسونج</h2>
+        <p class="card-subtitle">يدعم ملفات القنوات المصدّرة عبر USB من جميع موديلات سامسونج الذكية (Tizen / QLED / Crystal UHD / Series J–D) بهذا التسلسل التلقائي:</p>
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${primaryCats
             .map(
@@ -599,11 +658,11 @@ function renderHome() {
           <button type="button" class="btn btn-tertiary" id="btn-translate-online" style="width:100%;" ${state.isTranslating || state.isLoading || state.isExporting || remainingCount === 0 ? 'disabled' : ''}>
             ${
               state.isTranslating
-                ? `<span class="spinner"></span> ${esc(state.translateProgressText || 'بتترجم مجانًا...')}`
-                : `🌐 ترجم الباقي مجانًا من النت (${remainingCount})`
+                ? `<span class="spinner"></span> ${esc(state.translateProgressText || 'جاري التحقق من المصادر الموثوقة...')}`
+                : `🌐 جلب الأسماء الرسمية من النت (${remainingCount})`
             }
           </button>
-          <span class="hint-text">بدون API وبدون Firebase — يرسل أسماء القنوات فقط (نص عادي، مش ملف القنوات) لخدمة ترجمة مجانية، ولا يغيّر الأسماء اليدوية أو الموجودة بالقاموس. يُفضّل مراجعة النتيجة قبل الحفظ.</span>
+          <span class="hint-text">يستخدم مصادر موثوقة أولًا: <strong>ويكيبيديا</strong> و<strong>ويكي بيانات</strong> لجلب الاسم العربي الرسمي الصحيح للقناة بدون أخطاء أو ترجمة حرفية (بدون Firebase أو مفتاح API).</span>
         </div>
       </div>
 
@@ -821,10 +880,10 @@ function renderChannels() {
           ? `
         <div class="ai-box" style="flex-direction:row;align-items:center;justify-content:space-between;padding:7px 12px;">
           <span class="hint-text" style="color:var(--on-tertiary-container);">${
-            state.isTranslating ? esc(state.translateProgressText || 'جاري الترجمة المجانية...') : `باقي ${remainingCount} قناة غير معرّبة`
+            state.isTranslating ? esc(state.translateProgressText || 'جاري البحث الموثوق...') : `باقي ${remainingCount} قناة غير معرّبة`
           }</span>
           <button type="button" class="btn btn-text" id="btn-ch-translate" ${state.isTranslating || state.isExporting ? 'disabled' : ''}>
-            ${state.isTranslating ? 'جاري...' : '🌐 ترجم مجانًا'}
+            ${state.isTranslating ? 'جاري...' : '🌐 جلب موثوق'}
           </button>
         </div>`
           : ''
@@ -993,22 +1052,30 @@ function renderGuide() {
         <div class="sig-brand">
           <div class="sig-icon">&lt;/&gt;</div>
           <div class="ltr">
-            <div style="font-size:10.5px;color:#8FB8AF;font-family:'JetBrains Mono',monospace;">DEVELOPED BY</div>
-            <div style="font-size:21px;font-weight:800;color:#FFE1A6;font-family:'JetBrains Mono',monospace;">Developer Temo</div>
+            <div style="font-size:10.5px;color:#8FB8AF;font-family:'JetBrains Mono',monospace;">DEVELOPED BY • © 2026</div>
+            <div style="font-size:22px;font-weight:800;color:#FFE1A6;font-family:'JetBrains Mono',monospace;">Developer Temo</div>
           </div>
         </div>
-        <span class="chip-model">📺 N5300 Web</span>
+        <span class="chip-model">📺 جميع شاشات سامسونج</span>
       </div>
-      <div style="font-size:13px;color:#D0E3DF;">النسخة الكاملة على المتصفح لتعريب وترتيب وتعديل ملفات قنوات تلفزيون سامسونج N5300 مع الحفاظ التام على معرّفات srvId وقوائم المفضلة SRV_FAV.</div>
+      <div style="font-size:13.5px;color:#E5F0EE;line-height:1.65;">
+        <strong>معرّب سامسونج</strong> أداة شاملة لتعريب وترتيب وتعديل ملفات قنوات <strong>جميع تلفزيونات سامسونج الذكية</strong> المصدّرة عبر فلاشة USB، بواجهة زجاجية عصرية <strong>Glass UI 2026</strong> ومعالجة محلية بالكامل تحافظ على معرّفات <span class="mono">srvId</span> وقوائم المفضلة <span class="mono">SRV_FAV</span>.
+      </div>
       <div class="sig-pills">
-        <span class="sig-pill" style="color:#9DF0DF;">قنوات: ${KNOWN_COUNT}</span>
-        <span class="sig-pill" style="color:#9DF0DF;">كلمات: ${WORD_COUNT}</span>
+        <span class="sig-pill" style="color:#B5FAEA;">قنوات: ${KNOWN_COUNT}</span>
+        <span class="sig-pill" style="color:#B5FAEA;">كلمات: ${WORD_COUNT}</span>
         <span class="sig-pill" style="color:#FFE1A6;">كلماتك: ${userDictCount}</span>
+        <span class="sig-pill" style="color:#C6ECFF;">إصدار 2026</span>
       </div>
     </div>
 
     <div class="card">
-      <h2 class="card-title">🎨 مظهر التطبيق</h2>
+      <div>
+        <h2 class="card-title">🎨 إعدادات المظهر الزجاجي (Glass UI 2026)</h2>
+        <p class="card-subtitle">اختر الوضع، صورة الخلفية، واللون المفضل — تُحفظ اختياراتك تلقائيًا.</p>
+      </div>
+
+      <div class="field-label">وضع الإضاءة:</div>
       <div class="segmented">
         ${[
           ['SYSTEM', 'تلقائي'],
@@ -1017,6 +1084,68 @@ function renderGuide() {
         ]
           .map(([id, label]) => `<button type="button" class="seg-btn ${state.themeMode === id ? 'active' : ''}" data-theme-set="${id}">${label}</button>`)
           .join('')}
+      </div>
+
+      <div class="field-label">صور الخلفية (6 أشكال + سادة):</div>
+      <div class="wallpaper-grid">
+        ${WALLPAPERS.map((wp) => {
+          const active = state.wallpaper === wp.id;
+          const style = wp.preview
+            ? `background-image:url('${wp.preview}');`
+            : `background-image:linear-gradient(135deg,#0d1f1c,#192b33);`;
+          return `
+            <button type="button" class="wp-card ${active ? 'active' : ''}" data-wp-set="${wp.id}" style="${style}" aria-label="${esc(wp.label)}">
+              ${active ? '<span class="wp-check">✓</span>' : ''}
+              <span class="wp-label">${esc(wp.label)}</span>
+            </button>`;
+        }).join('')}
+      </div>
+
+      <div class="field-label">لون الأزرار والتمييز:</div>
+      <div class="accent-grid">
+        ${ACCENTS.map(
+          (ac) => `
+          <button type="button" class="accent-chip ${state.accentColor === ac.id ? 'active' : ''}" data-accent-set="${ac.id}">
+            <span class="accent-dot" style="background:${ac.color};"></span>
+            <span>${esc(ac.label)}</span>
+          </button>`
+        ).join('')}
+      </div>
+
+      <label class="switch-row" style="margin-top:4px;">
+        <div class="switch-text">
+          <div class="switch-title">استخدام ترجمة مساعدة للقنوات غير الموجودة بالمصادر الرسمية</div>
+          <div class="switch-desc">مغلق افتراضيًا: يعتمد البحث على <strong>ويكيبيديا وويكي بيانات</strong> فقط لتجنب الترجمة الحرفية الخاطئة.</div>
+        </div>
+        <input type="checkbox" class="switch-input" id="sw-machine-fallback" ${state.allowMachineFallback ? 'checked' : ''} />
+      </label>
+    </div>
+
+    <div class="card">
+      <div>
+        <h2 class="card-title">ℹ️ نبذة عن التطبيق والحقوق</h2>
+        <p class="card-subtitle">معلومات الإصدار والتوافق والمطوّر</p>
+      </div>
+      <div style="font-size:13.5px;line-height:1.7;">
+        تطبيق <strong>معرّب سامسونج (Temo Channel Arabic)</strong> صُمِّم لخدمة مستخدمي شاشات سامسونج العرب بتنظيم قوائم القنوات وتعريب أسمائها بقاموس موثّق ومحدَّث، مع إمكانية التعديل اليدوي وإعادة الترقيم والبحث عن الأسماء الرسمية عبر مصادر موثوقة بدون أي سيرفر خارجي أو مفاتيح API.
+      </div>
+      <div class="about-grid">
+        <div class="about-tile">
+          <div class="about-tile-label">المطوّر</div>
+          <div class="about-tile-val mono ltr" style="color:var(--secondary);">Developer Temo</div>
+        </div>
+        <div class="about-tile">
+          <div class="about-tile-label">سنة الإنشاء والحقوق</div>
+          <div class="about-tile-val mono">© 2026</div>
+        </div>
+        <div class="about-tile">
+          <div class="about-tile-label">التوافق</div>
+          <div class="about-tile-val">جميع شاشات سامسونج</div>
+        </div>
+        <div class="about-tile">
+          <div class="about-tile-label">الخصوصية</div>
+          <div class="about-tile-val">معالجة محلية 100%</div>
+        </div>
       </div>
     </div>
 
@@ -1060,7 +1189,7 @@ function renderGuide() {
     </div>
 
     <div class="card">
-      <h2 class="card-title">🔌 خطوات التشغيل على سامسونج N5300</h2>
+      <h2 class="card-title">🔌 خطوات التشغيل على جميع شاشات سامسونج</h2>
       <div class="step-row">
         <span class="step-num">1</span>
         <div><strong>تصدير القنوات من نفس التلفزيون</strong><div class="hint-text">وصّل فلاشة USB بالتلفزيون ← الإعدادات ← البث ← إعدادات الخبير ← نقل قائمة القنوات ← تصدير إلى USB.</div></div>
@@ -1083,10 +1212,10 @@ function renderGuide() {
         </thead>
         <tbody>
           <tr><td>حفظ الملف الجديد</td><td>منتقي الملفات (SAF)</td><td>تنزيل مباشر للملف (.zip) من المتصفح</td></tr>
-          <tr><td>مشاركة الملف</td><td>FileProvider + قائمة مشاركة أندرويد</td><td>Web Share API (على الهاتف) أو تنزيل مباشر تلقائيًا على الكمبيوتر</td></tr>
+          <tr><td>مشاركة الملف</td><td>FileProvider + قائمة مشاركة أندرويد</td><td>Web Share API (على الهاتف) أو تنزيل مباشر على الكمبيوتر</td></tr>
           <tr><td>محرك SQLite</td><td>SQLite الأصلي داخل أندرويد</td><td>sql.js (WebAssembly) مع تحويل تلقائي إلى asm.js عند الحاجة</td></tr>
-          <tr><td>حفظ الإعدادات وقاموس كلماتك</td><td>SharedPreferences</td><td>تخزين المتصفح المحلي (localStorage)</td></tr>
-          <tr><td>الترجمة المجانية من النت</td><td>اتصال مباشر من التطبيق (OkHttp)</td><td>Fetch من المتصفح؛ قد يمنعه CORS في بعض المتصفحات وحينها يعمل القاموس الموسّع و«قاموس كلماتك» محليًا 100%</td></tr>
+          <tr><td>حفظ الإعدادات والمظهر</td><td>SharedPreferences</td><td>تخزين المتصفح المحلي (localStorage)</td></tr>
+          <tr><td>البحث الرسمي عن القنوات</td><td>اتصال مباشر (OkHttp) بويكيبيديا/ويكي بيانات</td><td>Fetch مباشر بـ CORS مفتوح من ويكيبيديا وويكي بيانات</td></tr>
         </tbody>
       </table>
     </div>
@@ -1094,8 +1223,8 @@ function renderGuide() {
     <div class="card card-warning" style="flex-direction:column;gap:6px;">
       <strong>ملاحظات صريحة حول تلفزيون سامسونج والخصوصية</strong>
       <div class="hint-text">• لا يمكن تغيير نوع أو حجم أو وزن أو لون الخط داخل قوائم سامسونج؛ التطويل (ـ) يمد الحروف فقط وقد يؤثر على البحث الصوتي أو يقصّ الأسماء الطويلة.</div>
-      <div class="hint-text">• صدّر الملف دائمًا من نفس التلفزيون واستورده له (ملف 1290 قد لا يُقبل على 1400)، واحتفظ بنسخة احتياطية.</div>
-      <div class="hint-text">• الخصوصية: التطبيق بدون Firebase وبدون أي مفتاح API. جميع ملفات القنوات وقواعد SQLite تُعالَج محليًا على جهازك فقط.</div>
+      <div class="hint-text">• صدّر الملف دائمًا من نفس التلفزيون واستورده له (اختلاف رقم السوفتوير مثل 1290 و1400 يمنع القبول)، واحتفظ بنسخة احتياطية.</div>
+      <div class="hint-text">• الخصوصية: التطبيق بدون Firebase وبدون أي مفتاح API. جميع الحقوق محفوظة © 2026 — <strong>Developer Temo</strong>.</div>
     </div>
   `;
 
@@ -1106,6 +1235,29 @@ function renderGuide() {
       applyTheme();
       renderGuide();
     });
+  });
+
+  document.querySelectorAll('[data-wp-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.wallpaper = btn.dataset.wpSet;
+      localStorage.setItem(STORAGE_BG, state.wallpaper);
+      applyTheme();
+      renderGuide();
+    });
+  });
+
+  document.querySelectorAll('[data-accent-set]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.accentColor = btn.dataset.accentSet;
+      localStorage.setItem(STORAGE_ACCENT, state.accentColor);
+      applyTheme();
+      renderGuide();
+    });
+  });
+
+  document.getElementById('sw-machine-fallback')?.addEventListener('change', (e) => {
+    state.allowMachineFallback = e.target.checked;
+    localStorage.setItem(STORAGE_MACHINE_FALLBACK, state.allowMachineFallback ? '1' : '0');
   });
 
   document.getElementById('inp-guide-test')?.addEventListener('input', (e) => {

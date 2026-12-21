@@ -5,6 +5,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.AccentPalette
+import com.example.data.AppWallpaper
 import com.example.data.ChannelArabizer
 import com.example.data.ChannelCategory
 import com.example.data.ChannelEntry
@@ -28,13 +30,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val TAG = "MainViewModel"
-private const val AI_BATCH_SIZE = 20
+private const val AI_BATCH_SIZE = 12
 
 enum class AppTab { HOME, CHANNELS, GUIDE }
 
 data class AppUiState(
     val activeTab: AppTab = AppTab.HOME,
     val themeMode: ThemeMode = ThemeMode.DARK,
+    val accentPalette: AccentPalette = AccentPalette.EMERALD,
+    val wallpaper: AppWallpaper = AppWallpaper.EMERALD_WAVE,
+    val allowMachineFallback: Boolean = false,
     val isLoading: Boolean = false,
     val loadingMessage: String = "",
     val loadedPackage: LoadedPackage? = null,
@@ -86,7 +91,7 @@ data class AppUiState(
     val normalizedOutputFileName: String
         get() {
             val base = outputFileName.trim().ifEmpty {
-                loadedPackage?.fileName ?: "Channel_list_N5300.zip"
+                loadedPackage?.fileName ?: "Channel_list_Samsung.zip"
             }
             return if (base.lowercase().endsWith(".zip")) base else "$base.zip"
         }
@@ -109,6 +114,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(
         AppUiState(
             themeMode = repo.loadThemeMode(),
+            accentPalette = repo.loadAccentPalette(),
+            wallpaper = repo.loadWallpaper(),
+            allowMachineFallback = repo.loadAllowMachineFallback(),
             userDictText = repo.loadUserDictText(),
         )
     )
@@ -133,6 +141,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setThemeMode(mode: ThemeMode) {
         repo.saveThemeMode(mode)
         _uiState.update { it.copy(themeMode = mode) }
+    }
+
+    fun setAccentPalette(palette: AccentPalette) {
+        repo.saveAccentPalette(palette)
+        _uiState.update { it.copy(accentPalette = palette) }
+    }
+
+    fun setWallpaper(wallpaper: AppWallpaper) {
+        repo.saveWallpaper(wallpaper)
+        _uiState.update { it.copy(wallpaper = wallpaper) }
+    }
+
+    fun setAllowMachineFallback(enabled: Boolean) {
+        repo.saveAllowMachineFallback(enabled)
+        _uiState.update { it.copy(allowMachineFallback = enabled) }
     }
 
     fun setKnownArabization(enabled: Boolean) {
@@ -337,35 +360,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             pendingExportBytes = null
             val total = remainingUniqueNames.size
+            val allowFallback = _uiState.value.allowMachineFallback
             var processed = 0
             var accepted = 0
+            var trustedTotal = 0
+            var fallbackTotal = 0
             var batchError: String? = null
 
             _uiState.update {
                 it.copy(
                     isAiTranslating = true,
-                    aiProgressText = "بتترجم 0 من $total...",
+                    aiProgressText = "جاري البحث الموثوق 0 من $total...",
                     errorBanner = null,
                 )
             }
 
             try {
                 for (batch in remainingUniqueNames.chunked(AI_BATCH_SIZE)) {
-                    val map = try {
-                        onlineTranslator.translateBatch(batch)
+                    val detailed = try {
+                        onlineTranslator.translateBatchDetailed(batch, allowMachineFallback = allowFallback)
                     } catch (e: TimeoutCancellationException) {
-                        batchError = "انتهت مهلة الاتصال بخدمة الترجمة المجانية — تم حفظ النتائج التي وصلت."
-                        Log.e(TAG, "Free online batch timed out", e)
+                        batchError = "انتهت مهلة الاتصال بمصادر ويكيبيديا / ويكي بيانات — تم حفظ النتائج التي وصلت."
+                        Log.e(TAG, "Trusted lookup batch timed out", e)
                         break
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        batchError = "توقفت الترجمة: ${e.localizedMessage ?: "خطأ في الاتصال"} — تم الاحتفاظ بما تم ترجمته."
-                        Log.e(TAG, "Free online batch failed", e)
+                        batchError = "توقف البحث الموثوق: ${e.localizedMessage ?: "خطأ في الاتصال"} — تم الاحتفاظ بما تم جلبه."
+                        Log.e(TAG, "Trusted lookup batch failed", e)
                         break
                     }
 
                     processed += batch.size
+                    val map = detailed.results
+                    trustedTotal += detailed.trustedCount
+                    fallbackTotal += detailed.fallbackCount
+
                     if (map.isNotEmpty()) {
                         _uiState.update { cur ->
                             val updated = cur.channels.map { ch ->
@@ -383,24 +413,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             cur.copy(
                                 channels = updated,
                                 aiTranslatedCount = cur.aiTranslatedCount + map.size,
-                                aiProgressText = "بتترجم مجانًا $processed من $total...",
+                                aiProgressText = "جاري البحث الموثوق $processed من $total...",
                             )
                         }
                     } else {
-                        _uiState.update { it.copy(aiProgressText = "بتترجم مجانًا $processed من $total...") }
+                        _uiState.update { it.copy(aiProgressText = "جاري البحث الموثوق $processed من $total...") }
                     }
                 }
             } finally {
-                val summary = if (batchError != null) {
-                    batchError!!
-                } else {
-                    "تمت ترجمة $accepted قناة مجانًا من النت (بدون Firebase أو API). راجع الأسماء في القائمة قبل الحفظ."
+                val summary = when {
+                    batchError != null -> batchError!!
+                    accepted == 0 -> "لم يُعثر على أسماء عربية رسمية مطابقة في ويكيبيديا أو ويكي بيانات للقنوات المتبقية — تبقى كما هي بدون تخمين."
+                    fallbackTotal > 0 -> "تم جلب $accepted قناة ($trustedTotal من ويكيبيديا/ويكي بيانات، $fallbackTotal ترجمة مساعدة). راجع الأسماء قبل الحفظ."
+                    else -> "تم جلب $accepted قناة بالاسم العربي الرسمي من ويكيبيديا وويكي بيانات (بدون تخمين). راجع القائمة قبل الحفظ."
                 }
                 _uiState.update {
                     it.copy(
                         isAiTranslating = false,
                         aiProgressText = "",
-                        errorBanner = if (batchError != null) batchError else null,
+                        errorBanner = batchError,
                         successBanner = if (batchError == null) summary else null,
                     )
                 }
